@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "exlantix"
+version = "0.3.0"
+description = "Standalone-клиент облака ESTEO для мониторинга Exlantix ET"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Exlantix HA contributors"}]
+keywords = ["exlantix", "esteo", "chery", "car", "telemetry", "mqtt"]
+dependencies = [
+  "aiohttp>=3.9",
+]
+
+[project.optional-dependencies]
+mqtt = ["paho-mqtt>=2.0"]
+pretty = ["rich>=13"]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.4"]
+
+[project.scripts]
+exlantix = "exlantix.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["exlantix*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,29 @@
+# Home Assistant / Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv*/
+venv/
+*.egg-info/
+
+# Локальный архив старых экспериментов
+archive/
+
+# macOS / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Захваты трафика: токены, VIN, координаты
+captures/
+*.mitm
+*.har
+
+# Секреты
+secrets.yaml
+.env
+
+# Разбор APK
+apk/

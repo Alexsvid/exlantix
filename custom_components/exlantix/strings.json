@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to ESTEO",
+        "description": "Use the same phone number and password as in the ESTEO mobile app.",
+        "data": {
+          "phone": "Phone number",
+          "password": "Password"
+        }
+      },
+      "vehicle": {
+        "title": "Select vehicle",
+        "data": {
+          "vin": "Vehicle"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The session has expired. Enter the password for {phone}.",
+        "data": {
+          "phone": "Phone number",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid phone number or password.",
+      "cannot_connect": "Could not connect to the ESTEO cloud.",
+      "no_vehicles": "No vehicles found in this account.",
+      "telematics_unavailable": "Could not get the Chery telematics token. Check that telematics is activated in the ESTEO app.",
+      "unknown": "Unexpected error, see the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This vehicle is already configured.",
+      "no_vehicles": "No vehicles found in this account.",
+      "reauth_successful": "Authentication restored.",
+      "reauth_failed": "Could not restore authentication."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "EXLANTIX ET settings",
+        "data": {
+          "scan_interval": "Poll interval (minutes)",
+          "battery_capacity_kwh": "Traction battery capacity (kWh)"
+        },
+        "data_description": {
+          "scan_interval": "How often to request the state from the Chery cloud.",
+          "battery_capacity_kwh": "Used to convert the state of charge into remaining energy. Set 0 to disable."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_percent": { "name": "Battery level" },
+      "battery_kwh": { "name": "Remaining energy" },
+      "range_km": { "name": "Electric range" },
+      "fuel_range_km": { "name": "Fuel range" },
+      "total_range_km": { "name": "Total range" },
+      "odometer_km": { "name": "Odometer" },
+      "charging_power_kw": { "name": "Charging power" },
+      "charge_remaining_min": { "name": "Time to full charge" },
+      "inside_temp_c": { "name": "Cabin temperature" },
+      "outside_temp_c": { "name": "Outside temperature" },
+      "speed_kmh": { "name": "Speed" },
+      "fuel_percent": { "name": "Fuel level" },
+      "battery_12v": { "name": "12V battery voltage" },
+      "tire_fl": { "name": "Front left tyre pressure" },
+      "tire_fr": { "name": "Front right tyre pressure" },
+      "tire_rl": { "name": "Rear left tyre pressure" },
+      "tire_rr": { "name": "Rear right tyre pressure" }
+    },
+    "binary_sensor": {
+      "charging": { "name": "Charging" },
+      "plugged": { "name": "Charge cable connected" },
+      "locked": { "name": "Doors locked" },
+      "door_fl": { "name": "Front left door" },
+      "door_fr": { "name": "Front right door" },
+      "door_rl": { "name": "Rear left door" },
+      "door_rr": { "name": "Rear right door" },
+      "window_fl": { "name": "Front left window" },
+      "window_fr": { "name": "Front right window" },
+      "window_rl": { "name": "Rear left window" },
+      "window_rr": { "name": "Rear right window" },
+      "trunk_open": { "name": "Trunk" },
+      "hood_open": { "name": "Hood" },
+      "online": { "name": "Online" }
+    }
+  }
+}

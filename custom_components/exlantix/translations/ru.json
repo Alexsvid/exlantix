@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Вход в ESTEO",
+        "description": "Используйте тот же номер телефона и пароль, что и в мобильном приложении ESTEO.",
+        "data": {
+          "phone": "Номер телефона",
+          "password": "Пароль"
+        }
+      },
+      "vehicle": {
+        "title": "Выбор автомобиля",
+        "data": {
+          "vin": "Автомобиль"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Повторный вход",
+        "description": "Сессия истекла. Введите пароль для {phone}.",
+        "data": {
+          "phone": "Номер телефона",
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неверный номер телефона или пароль.",
+      "cannot_connect": "Не удалось подключиться к облаку ESTEO.",
+      "no_vehicles": "В этом аккаунте не найдено автомобилей.",
+      "telematics_unavailable": "Не удалось получить телематический токен Chery. Проверьте, что телематика активирована в приложении ESTEO.",
+      "unknown": "Неожиданная ошибка, подробности в журнале Home Assistant."
+    },
+    "abort": {
+      "already_configured": "Этот автомобиль уже добавлен.",
+      "no_vehicles": "В этом аккаунте не найдено автомобилей.",
+      "reauth_successful": "Авторизация восстановлена.",
+      "reauth_failed": "Не удалось восстановить авторизацию."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки EXLANTIX ET",
+        "data": {
+          "scan_interval": "Интервал опроса (минуты)",
+          "battery_capacity_kwh": "Ёмкость тяговой батареи (кВт·ч)"
+        },
+        "data_description": {
+          "scan_interval": "Как часто запрашивать состояние из облака Chery.",
+          "battery_capacity_kwh": "Нужна для пересчёта заряда в остаток энергии. Укажите 0, чтобы отключить."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "battery_percent": { "name": "Заряд батареи" },
+      "battery_kwh": { "name": "Остаток энергии" },
+      "range_km": { "name": "Запас хода (EV)" },
+      "fuel_range_km": { "name": "Запас хода на топливе" },
+      "total_range_km": { "name": "Общий запас хода" },
+      "odometer_km": { "name": "Пробег" },
+      "charging_power_kw": { "name": "Мощность зарядки" },
+      "charge_remaining_min": { "name": "Время до полного заряда" },
+      "inside_temp_c": { "name": "Температура в салоне" },
+      "outside_temp_c": { "name": "Температура за бортом" },
+      "speed_kmh": { "name": "Скорость" },
+      "fuel_percent": { "name": "Уровень топлива" },
+      "battery_12v": { "name": "Напряжение АКБ 12 В" },
+      "tire_fl": { "name": "Давление: переднее левое" },
+      "tire_fr": { "name": "Давление: переднее правое" },
+      "tire_rl": { "name": "Давление: заднее левое" },
+      "tire_rr": { "name": "Давление: заднее правое" }
+    },
+    "binary_sensor": {
+      "charging": { "name": "Идёт зарядка" },
+      "plugged": { "name": "Кабель зарядки подключён" },
+      "locked": { "name": "Двери закрыты" },
+      "door_fl": { "name": "Передняя левая дверь" },
+      "door_fr": { "name": "Передняя правая дверь" },
+      "door_rl": { "name": "Задняя левая дверь" },
+      "door_rr": { "name": "Задняя правая дверь" },
+      "window_fl": { "name": "Переднее левое окно" },
+      "window_fr": { "name": "Переднее правое окно" },
+      "window_rl": { "name": "Заднее левое окно" },
+      "window_rr": { "name": "Заднее правое окно" },
+      "trunk_open": { "name": "Багажник" },
+      "hood_open": { "name": "Капот" },
+      "online": { "name": "На связи" }
+    }
+  }
+}
