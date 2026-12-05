@@ -9,16 +9,16 @@ utility_meter:
     source: sensor.exlantix_000001_distance_statistics
     cycle: weekly
   exlantix_fuel_daily:
-    source: sensor.exlantix_000001_fuel_used
+    source: sensor.exlantix_000001_fuel_used_driving
     cycle: daily
   exlantix_fuel_weekly:
-    source: sensor.exlantix_000001_fuel_used
+    source: sensor.exlantix_000001_fuel_used_driving
     cycle: weekly
   exlantix_energy_daily:
-    source: sensor.exlantix_000001_energy_used
+    source: sensor.exlantix_000001_energy_used_driving
     cycle: daily
   exlantix_energy_weekly:
-    source: sensor.exlantix_000001_energy_used
+    source: sensor.exlantix_000001_energy_used_driving
     cycle: weekly
   exlantix_charged_daily:
     source: sensor.exlantix_000001_energy_charged

@@ -113,15 +113,15 @@ views:
         entities:
           - entity: sensor.exlantix_000001_distance_statistics
             name: Пробег (всего)
-          - entity: sensor.exlantix_000001_fuel_used
+          - entity: sensor.exlantix_000001_fuel_used_driving
             name: Израсходовано топлива (всего)
-          - entity: sensor.exlantix_000001_energy_used
+          - entity: sensor.exlantix_000001_energy_used_driving
             name: Израсходовано энергии (всего)
           - entity: sensor.exlantix_000001_energy_charged
             name: Заряжено энергии (всего)
-          - entity: sensor.exlantix_000001_fuel_consumption
+          - entity: sensor.exlantix_000001_average_fuel_consumption
             name: Расход топлива (всего)
-          - entity: sensor.exlantix_000001_energy_consumption
+          - entity: sensor.exlantix_000001_average_energy_consumption
             name: Расход энергии (всего)
           - entity: sensor.exlantix_distance_daily
             name: Пробег за день

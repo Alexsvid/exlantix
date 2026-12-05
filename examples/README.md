@@ -19,19 +19,76 @@
 счётчики (`distance_total_km`, `fuel_used_total_l`, ...) с
 `state_class: total_increasing`.
 
-## 2. Дашборд
+## 2. Как узнать свои entity_id
+
+ID собираются из имени устройства (название автомобиля из аккаунта) и
+имени сущности, поэтому у всех сущностей один и тот же префикс, а
+суффикс зависит от языка HA.
+
+1. Откройте «Инструменты разработчика → Состояния».
+2. Введите в фильтр `exlantix`.
+3. Посмотрите, например, на `sensor.<префикс>_battery_level` — часть
+   `<префикс>` одинаковая для всех сущностей. Это и есть замена
+   `exlantix_000001`.
+4. Если HA работает на русском, суффиксы будут транслитерированы,
+   например `sensor.exlantix_et_zariad_batarei` вместо
+   `battery_level`. Таблица соответствий — ниже.
+
+Префикс зависит от названия машины в аккаунте: это может быть
+`exlantix_et`, `exlantix_000001`, `lrh000001` и т. п. Его не нужно
+угадывать — он виден в любом entity_id.
+
+### Суффиксы сущностей в русской локали
+
+| В примере (EN) | Русская локаль |
+|---|---|
+| `battery_level` | `zariad_batarei` |
+| `remaining_energy` | `ostatok_energii` |
+| `electric_range` | `zapas_khoda_ev` |
+| `fuel_range` | `zapas_khoda_na_toplive` |
+| `total_range` | `obshchii_zapas_khoda` |
+| `odometer` | `probeg` |
+| `distance_statistics` | `probeg_statistika` |
+| `fuel_used_driving` | `izraskhodovano_topliva_dvizhenie` |
+| `energy_used_driving` | `izraskhodovano_energii_dvizhenie` |
+| `energy_charged` | `zariazheno_energii` |
+| `average_fuel_consumption` | `srednii_raskhod_topliva` |
+| `average_energy_consumption` | `srednii_raskhod_elektroenergii` |
+| `fuel_level` | `uroven_topliva` |
+| `fuel_in_tank` | `toplivo_v_bake` |
+| `charging_power` | `moshchnost_zariadki` |
+| `time_to_full_charge` | `vremia_do_polnogo_zariada` |
+| `cabin_temperature` | `temperatura_v_salone` |
+| `outside_temperature` | `temperatura_za_bortom` |
+| `12v_battery_voltage` | `napriazhenie_akb_12_v` |
+| `front_left_tyre_pressure` | `davlenie_perednee_levoe` |
+| `front_right_tyre_pressure` | `davlenie_perednee_pravoe` |
+| `rear_left_tyre_pressure` | `davlenie_zadnee_levoe` |
+| `rear_right_tyre_pressure` | `davlenie_zadnee_pravoe` |
+| `online` (binary) | `na_sviazi` |
+| `charging` (binary) | `idet_zariadka` |
+| `charge_cable_connected` (binary) | `kabel_zariadki_podkliuchen` |
+| `doors_locked` (binary) | `dveri_zakryty` |
+| `location` (device_tracker) | `mestopolozhenie` |
+
+Проще всего один раз переименовать нужные сущности в интерфейсе HA
+(«Настройки → Устройства и службы → Сущности» → сущность → шестерёнка →
+Entity ID), чтобы они совпали с примером. После переименования entity_id
+не меняется при смене языка.
+
+## 3. Дашборд
 
 1. Откройте любой дашборд → «Редактировать» → ⋮ → «Редактор конфигурации».
 2. Вставьте содержимое `dashboard.yaml` (при необходимости замените
    `title` и `path`).
-3. Замените все `sensor.exlantix_000001_*` и
-   `device_tracker.exlantix_000001_location` на свои entity_id.
+3. Замените все `exlantix_000001` на свой префикс, а при русской локали —
+   ещё и суффиксы по таблице выше.
+4. Нажмите «Сохранить».
 
-ID зависят от языка HA и имени автомобиля. Посмотреть актуальные можно в
-«Настройки → Устройства и службы → Сущности» (фильтр `exlantix`) или в
-Developer Tools → States.
+Посмотреть актуальные ID также можно в «Настройки → Устройства и
+службы → Сущности» (фильтр `exlantix`).
 
-## 3. Что показывают счётчики
+## 4. Что показывают счётчики
 
 * `distance_total_km` — сумма приростов одометра с момента первого опроса.
 * `fuel_used_total_l` — оценка израсходованного топлива по падению уровня
