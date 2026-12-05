@@ -21,22 +21,25 @@ from homeassistant.const import (
     UnitOfSpeed,
     UnitOfTemperature,
     UnitOfTime,
+    UnitOfVolume,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import ExlantixConfigEntry
-from .const import DOMAIN
+from .const import DOMAIN, ENERGY_CONSUMPTION_UNIT, FUEL_CONSUMPTION_UNIT
 from .coordinator import ExlantixCoordinator
 from .entity import ExlantixEntity
+from .esteo.stats import ConsumptionTracker
 from .esteo.telemetry import Telemetry
 
 
 @dataclass(frozen=True, kw_only=True)
 class ExlantixSensorDescription(SensorEntityDescription):
-    """Описание сенсора с функцией извлечения значения."""
+    """Описание сенсора: мгновенное значение или накопительная статистика."""
 
-    value_fn: Callable[[Telemetry], float | None]
+    value_fn: Callable[[Telemetry], float | None] | None = None
+    stats_fn: Callable[[ConsumptionTracker], float | None] | None = None
 
 
 def _tire(side: str) -> Callable[[Telemetry], float | None]:
@@ -93,6 +96,65 @@ SENSORS: tuple[ExlantixSensorDescription, ...] = (
         value_fn=lambda t: t.odometer_km,
     ),
     ExlantixSensorDescription(
+        key="distance_total_km",
+        translation_key="distance_total_km",
+        native_unit_of_measurement=UnitOfLength.KILOMETERS,
+        device_class=SensorDeviceClass.DISTANCE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=1,
+        icon="mdi:road-variant",
+        stats_fn=lambda s: s.distance_km,
+    ),
+    ExlantixSensorDescription(
+        key="fuel_used_total_l",
+        translation_key="fuel_used_total_l",
+        native_unit_of_measurement=UnitOfVolume.LITERS,
+        device_class=SensorDeviceClass.VOLUME,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=2,
+        icon="mdi:gas-station",
+        stats_fn=lambda s: s.fuel_used_l if s.fuel_tank_capacity_l > 0 else None,
+    ),
+    ExlantixSensorDescription(
+        key="energy_used_total_kwh",
+        translation_key="energy_used_total_kwh",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=2,
+        icon="mdi:battery-arrow-down",
+        stats_fn=(lambda s: s.energy_used_kwh if s.battery_capacity_kwh > 0 else None),
+    ),
+    ExlantixSensorDescription(
+        key="energy_charged_total_kwh",
+        translation_key="energy_charged_total_kwh",
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        device_class=SensorDeviceClass.ENERGY,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=2,
+        icon="mdi:battery-charging",
+        stats_fn=(lambda s: s.energy_charged_kwh if s.battery_capacity_kwh > 0 else None),
+    ),
+    ExlantixSensorDescription(
+        key="fuel_l_per_100km",
+        translation_key="fuel_l_per_100km",
+        native_unit_of_measurement=FUEL_CONSUMPTION_UNIT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        icon="mdi:fuel",
+        stats_fn=lambda s: s.fuel_l_per_100km,
+    ),
+    ExlantixSensorDescription(
+        key="energy_kwh_per_100km",
+        translation_key="energy_kwh_per_100km",
+        native_unit_of_measurement=ENERGY_CONSUMPTION_UNIT,
+        device_class=SensorDeviceClass.ENERGY_DISTANCE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        icon="mdi:lightning-bolt",
+        stats_fn=lambda s: s.energy_kwh_per_100km,
+    ),
+    ExlantixSensorDescription(
         key="charging_power_kw",
         translation_key="charging_power_kw",
         native_unit_of_measurement=UnitOfPower.KILO_WATT,
@@ -139,6 +201,16 @@ SENSORS: tuple[ExlantixSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:gas-station",
         value_fn=lambda t: t.fuel_percent,
+    ),
+    ExlantixSensorDescription(
+        key="fuel_volume_l",
+        translation_key="fuel_volume_l",
+        native_unit_of_measurement=UnitOfVolume.LITERS,
+        device_class=SensorDeviceClass.VOLUME_STORAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        icon="mdi:fuel",
+        stats_fn=lambda s: s.fuel_volume_l,
     ),
     ExlantixSensorDescription(
         key="battery_12v",
@@ -189,9 +261,7 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator: ExlantixCoordinator = hass.data[DOMAIN][entry.entry_id].coordinator
-    async_add_entities(
-        ExlantixSensor(coordinator, description) for description in SENSORS
-    )
+    async_add_entities(ExlantixSensor(coordinator, description) for description in SENSORS)
 
 
 class ExlantixSensor(ExlantixEntity, SensorEntity):
@@ -209,4 +279,9 @@ class ExlantixSensor(ExlantixEntity, SensorEntity):
 
     @property
     def native_value(self) -> float | None:
-        return self.entity_description.value_fn(self.coordinator.data)
+        description = self.entity_description
+        if description.stats_fn is not None:
+            return description.stats_fn(self.coordinator.stats)
+        if description.value_fn is not None:
+            return description.value_fn(self.coordinator.data)
+        return None

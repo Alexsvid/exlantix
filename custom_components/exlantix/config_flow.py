@@ -20,6 +20,7 @@ from .const import (
     CONF_ACCOUNT_ID,
     CONF_BATTERY_CAPACITY_KWH,
     CONF_EXPIRES_AT,
+    CONF_FUEL_TANK_CAPACITY_L,
     CONF_PASSWORD,
     CONF_PHONE,
     CONF_REFRESH_TOKEN,
@@ -30,9 +31,12 @@ from .const import (
     CONF_VEHICLE_NAME,
     CONF_VIN,
     DEFAULT_BATTERY_CAPACITY_KWH,
+    DEFAULT_FUEL_TANK_CAPACITY_L,
     DEFAULT_SCAN_INTERVAL_MIN,
     DOMAIN,
+    MAX_FUEL_TANK_CAPACITY_L,
     MAX_SCAN_INTERVAL_MIN,
+    MIN_FUEL_TANK_CAPACITY_L,
     MIN_SCAN_INTERVAL_MIN,
 )
 from .esteo.api import EsteoApi, vehicle_model, vehicle_name, vehicle_vin
@@ -91,9 +95,7 @@ class ExlantixConfigFlow(ConfigFlow, domain=DOMAIN):
 
     # ── первый вход ─────────────────────────────────────────────────────────
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -123,22 +125,14 @@ class ExlantixConfigFlow(ConfigFlow, domain=DOMAIN):
                         return await self._async_create_entry(vehicles[0])
                     return await self.async_step_vehicle()
 
-        suggested = (
-            {CONF_PHONE: user_input.get(CONF_PHONE, "")}
-            if user_input
-            else {}
-        )
+        suggested = {CONF_PHONE: user_input.get(CONF_PHONE, "")} if user_input else {}
         return self.async_show_form(
             step_id="user",
-            data_schema=self.add_suggested_values_to_schema(
-                USER_SCHEMA, suggested
-            ),
+            data_schema=self.add_suggested_values_to_schema(USER_SCHEMA, suggested),
             errors=errors,
         )
 
-    async def async_step_vehicle(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    async def async_step_vehicle(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         if self._settings is None or not self._vehicles:
             return await self.async_step_user()
 
@@ -149,10 +143,7 @@ class ExlantixConfigFlow(ConfigFlow, domain=DOMAIN):
                     return await self._async_create_entry(vehicle)
             return await self.async_step_vehicle()
 
-        options = {
-            vehicle_vin(vehicle): self._vehicle_label(vehicle)
-            for vehicle in self._vehicles
-        }
+        options = {vehicle_vin(vehicle): self._vehicle_label(vehicle) for vehicle in self._vehicles}
         return self.async_show_form(
             step_id="vehicle",
             data_schema=vol.Schema({vol.Required(CONF_VIN): vol.In(options)}),
@@ -173,15 +164,14 @@ class ExlantixConfigFlow(ConfigFlow, domain=DOMAIN):
             options={
                 CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL_MIN,
                 CONF_BATTERY_CAPACITY_KWH: DEFAULT_BATTERY_CAPACITY_KWH,
+                CONF_FUEL_TANK_CAPACITY_L: DEFAULT_FUEL_TANK_CAPACITY_L,
             },
         )
 
     # ── повторная авторизация ───────────────────────────────────────────────
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> FlowResult:
-        self._reauth_entry = self.hass.config_entries.async_get_entry(
-            self.context["entry_id"]
-        )
+        self._reauth_entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
@@ -277,14 +267,12 @@ class ExlantixConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ExlantixOptionsFlow(OptionsFlow):
-    """Настройки опроса и ёмкости батареи."""
+    """Настройки опроса, ёмкости батареи и объёма топливного бака."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         self._config_entry = config_entry
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> FlowResult:
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
@@ -293,14 +281,10 @@ class ExlantixOptionsFlow(OptionsFlow):
             {
                 vol.Required(
                     CONF_SCAN_INTERVAL,
-                    default=current.get(
-                        CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN
-                    ),
+                    default=current.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN),
                 ): vol.All(
                     vol.Coerce(int),
-                    vol.Range(
-                        min=MIN_SCAN_INTERVAL_MIN, max=MAX_SCAN_INTERVAL_MIN
-                    ),
+                    vol.Range(min=MIN_SCAN_INTERVAL_MIN, max=MAX_SCAN_INTERVAL_MIN),
                 ),
                 vol.Optional(
                     CONF_BATTERY_CAPACITY_KWH,
@@ -309,6 +293,19 @@ class ExlantixOptionsFlow(OptionsFlow):
                         DEFAULT_BATTERY_CAPACITY_KWH,
                     ),
                 ): vol.All(vol.Coerce(float), vol.Range(min=0, max=300)),
+                vol.Optional(
+                    CONF_FUEL_TANK_CAPACITY_L,
+                    default=current.get(
+                        CONF_FUEL_TANK_CAPACITY_L,
+                        DEFAULT_FUEL_TANK_CAPACITY_L,
+                    ),
+                ): vol.All(
+                    vol.Coerce(float),
+                    vol.Range(
+                        min=MIN_FUEL_TANK_CAPACITY_L,
+                        max=MAX_FUEL_TANK_CAPACITY_L,
+                    ),
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

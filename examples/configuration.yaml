@@ -1,0 +1,82 @@
+# Добавьте этот блок в configuration.yaml (или в package).
+# Замените exlantix_000001 на префикс сущностей вашего автомобиля.
+
+utility_meter:
+  exlantix_distance_daily:
+    source: sensor.exlantix_000001_distance_statistics
+    cycle: daily
+  exlantix_distance_weekly:
+    source: sensor.exlantix_000001_distance_statistics
+    cycle: weekly
+  exlantix_fuel_daily:
+    source: sensor.exlantix_000001_fuel_used
+    cycle: daily
+  exlantix_fuel_weekly:
+    source: sensor.exlantix_000001_fuel_used
+    cycle: weekly
+  exlantix_energy_daily:
+    source: sensor.exlantix_000001_energy_used
+    cycle: daily
+  exlantix_energy_weekly:
+    source: sensor.exlantix_000001_energy_used
+    cycle: weekly
+  exlantix_charged_daily:
+    source: sensor.exlantix_000001_energy_charged
+    cycle: daily
+  exlantix_charged_weekly:
+    source: sensor.exlantix_000001_energy_charged
+    cycle: weekly
+
+# Имена шаблонов намеренно английские: от имени зависит entity_id,
+# а кириллица в entity_id превращается в непредсказуемый slug.
+template:
+  - sensor:
+      - name: "EXLANTIX Fuel consumption daily"
+        unique_id: exlantix_fuel_consumption_daily
+        unit_of_measurement: "L/100km"
+        state_class: measurement
+        icon: mdi:fuel
+        availability: >
+          {{ states('sensor.exlantix_distance_daily') | float(0) > 5 }}
+        state: >
+          {% set distance = states('sensor.exlantix_distance_daily') | float(0) %}
+          {% set fuel = states('sensor.exlantix_fuel_daily') | float(0) %}
+          {{ (fuel / distance * 100) | round(1) }}
+
+      - name: "EXLANTIX Fuel consumption weekly"
+        unique_id: exlantix_fuel_consumption_weekly
+        unit_of_measurement: "L/100km"
+        state_class: measurement
+        icon: mdi:fuel
+        availability: >
+          {{ states('sensor.exlantix_distance_weekly') | float(0) > 20 }}
+        state: >
+          {% set distance = states('sensor.exlantix_distance_weekly') | float(0) %}
+          {% set fuel = states('sensor.exlantix_fuel_weekly') | float(0) %}
+          {{ (fuel / distance * 100) | round(1) }}
+
+      - name: "EXLANTIX Energy consumption daily"
+        unique_id: exlantix_energy_consumption_daily
+        unit_of_measurement: "kWh/100km"
+        device_class: energy_distance
+        state_class: measurement
+        icon: mdi:lightning-bolt
+        availability: >
+          {{ states('sensor.exlantix_distance_daily') | float(0) > 5 }}
+        state: >
+          {% set distance = states('sensor.exlantix_distance_daily') | float(0) %}
+          {% set energy = states('sensor.exlantix_energy_daily') | float(0) %}
+          {{ (energy / distance * 100) | round(1) }}
+
+      - name: "EXLANTIX Energy consumption weekly"
+        unique_id: exlantix_energy_consumption_weekly
+        unit_of_measurement: "kWh/100km"
+        device_class: energy_distance
+        state_class: measurement
+        icon: mdi:lightning-bolt
+        availability: >
+          {{ states('sensor.exlantix_distance_weekly') | float(0) > 20 }}
+        state: >
+          {% set distance = states('sensor.exlantix_distance_weekly') | float(0) %}
+          {% set energy = states('sensor.exlantix_energy_weekly') | float(0) %}
+          {{ (energy / distance * 100) | round(1) }}

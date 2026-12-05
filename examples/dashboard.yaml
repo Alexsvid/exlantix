@@ -1,0 +1,174 @@
+# Панель EXLANTIX ET.
+# Перед вставкой замените exlantix_000001 на префикс ваших сущностей.
+title: EXLANTIX ET
+views:
+  - title: Автомобиль
+    path: exlantix
+    icon: mdi:car-electric
+    cards:
+      - type: markdown
+        content: |
+          ## EXLANTIX ET
+          Гибрид: заряд, топливо и статистика расхода.
+
+      - type: horizontal-stack
+        cards:
+          - type: gauge
+            entity: sensor.exlantix_000001_battery_level
+            name: Заряд батареи
+            min: 0
+            max: 100
+            needle: true
+            severity:
+              green: 50
+              yellow: 20
+              red: 0
+          - type: gauge
+            entity: sensor.exlantix_000001_fuel_level
+            name: Уровень топлива
+            min: 0
+            max: 100
+            needle: true
+            severity:
+              green: 30
+              yellow: 10
+              red: 0
+
+      - type: glance
+        title: Состояние
+        columns: 4
+        entities:
+          - entity: binary_sensor.exlantix_000001_online
+            name: На связи
+          - entity: binary_sensor.exlantix_000001_charging
+            name: Зарядка
+          - entity: binary_sensor.exlantix_000001_charge_cable_connected
+            name: Кабель
+          - entity: binary_sensor.exlantix_000001_doors_locked
+            name: Замок
+
+      - type: entities
+        title: Основное
+        entities:
+          - entity: sensor.exlantix_000001_electric_range
+            name: Запас хода EV
+          - entity: sensor.exlantix_000001_fuel_range
+            name: Запас хода на топливе
+          - entity: sensor.exlantix_000001_total_range
+            name: Общий запас хода
+          - entity: sensor.exlantix_000001_odometer
+            name: Пробег
+          - entity: sensor.exlantix_000001_fuel_in_tank
+            name: Топливо в баке
+          - entity: sensor.exlantix_000001_remaining_energy
+            name: Энергия в батарее
+          - entity: sensor.exlantix_000001_charging_power
+            name: Мощность зарядки
+          - entity: sensor.exlantix_000001_time_to_full_charge
+            name: До полного заряда
+
+      - type: statistics-graph
+        title: Заряд и топливо, 24 часа
+        chart_type: line
+        period: hour
+        days_to_show: 1
+        entities:
+          - sensor.exlantix_000001_battery_level
+          - sensor.exlantix_000001_fuel_level
+
+      - type: statistics-graph
+        title: Расход топлива за неделю, L/100km
+        chart_type: bar
+        period: day
+        days_to_show: 7
+        entities:
+          - sensor.exlantix_fuel_consumption_daily
+
+      - type: statistics-graph
+        title: Расход энергии за неделю, kWh/100km
+        chart_type: bar
+        period: day
+        days_to_show: 7
+        entities:
+          - sensor.exlantix_energy_consumption_daily
+
+      - type: statistics-graph
+        title: Расход топлива за 4 недели, L/100km
+        chart_type: bar
+        period: week
+        days_to_show: 28
+        entities:
+          - sensor.exlantix_fuel_consumption_weekly
+
+      - type: statistics-graph
+        title: Расход энергии за 4 недели, kWh/100km
+        chart_type: bar
+        period: week
+        days_to_show: 28
+        entities:
+          - sensor.exlantix_energy_consumption_weekly
+
+      - type: entities
+        title: Пробег и счётчики
+        entities:
+          - entity: sensor.exlantix_000001_distance_statistics
+            name: Пробег (всего)
+          - entity: sensor.exlantix_000001_fuel_used
+            name: Израсходовано топлива (всего)
+          - entity: sensor.exlantix_000001_energy_used
+            name: Израсходовано энергии (всего)
+          - entity: sensor.exlantix_000001_energy_charged
+            name: Заряжено энергии (всего)
+          - entity: sensor.exlantix_000001_fuel_consumption
+            name: Расход топлива (всего)
+          - entity: sensor.exlantix_000001_energy_consumption
+            name: Расход энергии (всего)
+          - entity: sensor.exlantix_distance_daily
+            name: Пробег за день
+          - entity: sensor.exlantix_distance_weekly
+            name: Пробег за неделю
+          - entity: sensor.exlantix_fuel_daily
+            name: Топливо за день
+          - entity: sensor.exlantix_fuel_weekly
+            name: Топливо за неделю
+          - entity: sensor.exlantix_energy_daily
+            name: Энергия за день
+          - entity: sensor.exlantix_energy_weekly
+            name: Энергия за неделю
+          - entity: sensor.exlantix_charged_daily
+            name: Заряжено за день
+          - entity: sensor.exlantix_charged_weekly
+            name: Заряжено за неделю
+          - entity: sensor.exlantix_fuel_consumption_daily
+            name: Расход топлива за день
+          - entity: sensor.exlantix_fuel_consumption_weekly
+            name: Расход топлива за неделю
+          - entity: sensor.exlantix_energy_consumption_daily
+            name: Расход энергии за день
+          - entity: sensor.exlantix_energy_consumption_weekly
+            name: Расход энергии за неделю
+
+      - type: map
+        title: На карте
+        default_zoom: 14
+        hours_to_show: 24
+        entities:
+          - device_tracker.exlantix_000001_location
+
+      - type: entities
+        title: Температуры и шины
+        entities:
+          - entity: sensor.exlantix_000001_cabin_temperature
+            name: В салоне
+          - entity: sensor.exlantix_000001_outside_temperature
+            name: За бортом
+          - entity: sensor.exlantix_000001_12v_battery_voltage
+            name: АКБ 12 В
+          - entity: sensor.exlantix_000001_front_left_tyre_pressure
+            name: Переднее левое
+          - entity: sensor.exlantix_000001_front_right_tyre_pressure
+            name: Переднее правое
+          - entity: sensor.exlantix_000001_rear_left_tyre_pressure
+            name: Заднее левое
+          - entity: sensor.exlantix_000001_rear_right_tyre_pressure
+            name: Заднее правое

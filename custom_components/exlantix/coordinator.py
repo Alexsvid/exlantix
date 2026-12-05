@@ -8,16 +8,20 @@ from datetime import timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
     CONF_BATTERY_CAPACITY_KWH,
+    CONF_FUEL_TANK_CAPACITY_L,
     CONF_SCAN_INTERVAL,
     CONF_VEHICLE_MODEL,
     CONF_VEHICLE_NAME,
     CONF_VIN,
     DEFAULT_BATTERY_CAPACITY_KWH,
+    DEFAULT_FUEL_TANK_CAPACITY_L,
     DEFAULT_SCAN_INTERVAL_MIN,
+    DOMAIN,
     NAME,
     TOKEN_FIELDS,
 )
@@ -30,6 +34,7 @@ from .esteo.errors import (
 from .esteo.errors import (
     ConnectionError as EsteoConnectionError,
 )
+from .esteo.stats import STORE_VERSION, ConsumptionTracker
 from .esteo.telemetry import Telemetry, from_raw
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,14 +58,21 @@ class ExlantixCoordinator(DataUpdateCoordinator[Telemetry]):
         self.vehicle_model: str | None = entry.data.get(CONF_VEHICLE_MODEL) or None
 
         options = {**entry.data, **entry.options}
-        interval = int(
-            options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN)
-        )
+        interval = int(options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
         self.capacity_kwh = float(
-            options.get(
-                CONF_BATTERY_CAPACITY_KWH, DEFAULT_BATTERY_CAPACITY_KWH
-            )
-            or 0.0
+            options.get(CONF_BATTERY_CAPACITY_KWH, DEFAULT_BATTERY_CAPACITY_KWH) or 0.0
+        )
+        self.fuel_tank_capacity_l = float(
+            options.get(CONF_FUEL_TANK_CAPACITY_L, DEFAULT_FUEL_TANK_CAPACITY_L) or 0.0
+        )
+        self.stats = ConsumptionTracker(
+            battery_capacity_kwh=self.capacity_kwh,
+            fuel_tank_capacity_l=self.fuel_tank_capacity_l,
+        )
+        self._stats_store = Store(
+            hass,
+            STORE_VERSION,
+            f"{DOMAIN}.{entry.entry_id}.consumption",
         )
 
         super().__init__(
@@ -86,8 +98,26 @@ class ExlantixCoordinator(DataUpdateCoordinator[Telemetry]):
             model=self.vehicle_model,
             capacity_kwh=self.capacity_kwh,
         )
+        if self.stats.update(telemetry):
+            await self._async_save_stats()
         self._store_tokens()
         return telemetry
+
+    async def async_restore_stats(self) -> None:
+        """Восстановить накопительные счётчики после перезапуска HA."""
+        try:
+            stored = await self._stats_store.async_load()
+        except Exception:  # статистика не должна ломать setup
+            _LOGGER.exception("Не удалось загрузить статистику расхода")
+            return
+        self.stats.restore(stored)
+
+    async def _async_save_stats(self) -> None:
+        """Сохранить накопительные счётчики, не ломая опрос при ошибке."""
+        try:
+            await self._stats_store.async_save(self.stats.to_dict())
+        except Exception:
+            _LOGGER.exception("Не удалось сохранить статистику расхода")
 
     def _store_tokens(self) -> None:
         """Сохранить обновлённые токены, не вызывая перезагрузку записи."""
