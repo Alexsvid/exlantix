@@ -31,10 +31,16 @@ async def async_get_config_entry_diagnostics(
     """Вернуть диагностику записи для скачивания из UI."""
     runtime = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     telemetry = runtime.coordinator.data if runtime else None
+    consumption = None
+    if runtime is not None:
+        consumption = runtime.coordinator.stats.to_dict()
+        consumption["battery_capacity_kwh"] = runtime.coordinator.capacity_kwh
+        consumption["fuel_tank_capacity_l"] = runtime.coordinator.fuel_tank_capacity_l
     return {
         "entry": {
             "data": _redact(dict(entry.data)),
             "options": dict(entry.options),
         },
         "telemetry": telemetry.to_dict() if telemetry is not None else None,
+        "consumption": consumption,
     }

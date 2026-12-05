@@ -30,7 +30,11 @@ from .esteo.config import Settings
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.DEVICE_TRACKER,
+]
 
 ExlantixConfigEntry = ConfigEntry
 
@@ -53,14 +57,9 @@ def _settings_from_entry(entry: ConfigEntry) -> Settings:
         expires_at=float(data.get(CONF_EXPIRES_AT, 0.0) or 0.0),
         account_id=str(data.get(CONF_ACCOUNT_ID, "")),
         telematics_token=str(data.get(CONF_TELEMATICS_TOKEN, "")),
-        telematics_expires_at=float(
-            data.get(CONF_TELEMATICS_EXPIRES_AT, 0.0) or 0.0
-        ),
+        telematics_expires_at=float(data.get(CONF_TELEMATICS_EXPIRES_AT, 0.0) or 0.0),
         battery_capacity_kwh=float(
-            data.get(
-                CONF_BATTERY_CAPACITY_KWH, DEFAULT_BATTERY_CAPACITY_KWH
-            )
-            or 0.0
+            data.get(CONF_BATTERY_CAPACITY_KWH, DEFAULT_BATTERY_CAPACITY_KWH) or 0.0
         ),
     )
 
@@ -71,6 +70,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ExlantixConfigEntry) -> 
     api = EsteoApi(settings, session=async_get_clientsession(hass))
     coordinator = ExlantixCoordinator(hass, entry, api, settings)
 
+    await coordinator.async_restore_stats()
     await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = ExlantixRuntimeData(
@@ -90,9 +90,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ExlantixConfigEntry) ->
     return unloaded
 
 
-async def _async_entry_updated(
-    hass: HomeAssistant, entry: ExlantixConfigEntry
-) -> None:
+async def _async_entry_updated(hass: HomeAssistant, entry: ExlantixConfigEntry) -> None:
     """Перезагрузить запись только при изменении настроек (options).
 
     Токены координатор обновляет через ``async_update_entry``; на них

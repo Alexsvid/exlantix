@@ -25,6 +25,7 @@ FILES = (
     "config.py",
     "constants.py",
     "errors.py",
+    "stats.py",
     "telemetry.py",
     "tsp.py",
     "util.py",

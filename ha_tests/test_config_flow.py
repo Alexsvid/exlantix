@@ -10,6 +10,7 @@ from homeassistant.loader import async_get_integration
 
 from custom_components.exlantix.const import (
     CONF_BATTERY_CAPACITY_KWH,
+    CONF_FUEL_TANK_CAPACITY_L,
     CONF_PHONE,
     CONF_SCAN_INTERVAL,
     CONF_VIN,
@@ -64,6 +65,7 @@ async def test_user_flow_single_vehicle(hass) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_VIN] == VEHICLES[0]["vin"]
     assert result["options"][CONF_SCAN_INTERVAL] == 5
+    assert result["options"][CONF_FUEL_TANK_CAPACITY_L] == 0.0
 
 
 async def test_user_flow_multiple_vehicles(hass) -> None:
@@ -118,7 +120,11 @@ async def test_options_flow_updates_settings(hass) -> None:
             "access_token": "access",
             "refresh_token": "refresh",
         },
-        options={CONF_SCAN_INTERVAL: 5, CONF_BATTERY_CAPACITY_KWH: 0.0},
+        options={
+            CONF_SCAN_INTERVAL: 5,
+            CONF_BATTERY_CAPACITY_KWH: 0.0,
+            CONF_FUEL_TANK_CAPACITY_L: 0.0,
+        },
     )
     entry.add_to_hass(hass)
 
@@ -128,9 +134,14 @@ async def test_options_flow_updates_settings(hass) -> None:
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {CONF_SCAN_INTERVAL: 15, CONF_BATTERY_CAPACITY_KWH: 82.0},
+        {
+            CONF_SCAN_INTERVAL: 15,
+            CONF_BATTERY_CAPACITY_KWH: 82.0,
+            CONF_FUEL_TANK_CAPACITY_L: 60.0,
+        },
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options[CONF_SCAN_INTERVAL] == 15
     assert entry.options[CONF_BATTERY_CAPACITY_KWH] == 82.0
+    assert entry.options[CONF_FUEL_TANK_CAPACITY_L] == 60.0

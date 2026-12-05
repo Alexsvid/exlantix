@@ -14,6 +14,7 @@ VENDORED = (
     "config.py",
     "constants.py",
     "errors.py",
+    "stats.py",
     "telemetry.py",
     "tsp.py",
     "util.py",
@@ -48,9 +49,7 @@ def test_translations_have_same_keys() -> None:
     base_keys = _keys(base)
     for language in ("en", "ru"):
         translation = json.loads(
-            (COMPONENT / "translations" / f"{language}.json").read_text(
-                encoding="utf-8"
-            )
+            (COMPONENT / "translations" / f"{language}.json").read_text(encoding="utf-8")
         )
         assert _keys(translation) == base_keys, f"рассинхронизация {language}.json"
 
@@ -59,13 +58,19 @@ def _translation_keys(module: str) -> set[str]:
     tree = ast.parse((COMPONENT / module).read_text(encoding="utf-8"))
     keys: set[str] = set()
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        for keyword in node.keywords:
-            if keyword.arg != "translation_key":
-                continue
-            if isinstance(keyword.value, ast.Constant):
-                keys.add(str(keyword.value.value))
+        if isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg != "translation_key":
+                    continue
+                if isinstance(keyword.value, ast.Constant):
+                    keys.add(str(keyword.value.value))
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(node.value, ast.Constant) and (
+                    (isinstance(target, ast.Attribute) and target.attr == "_attr_translation_key")
+                    or (isinstance(target, ast.Name) and target.id == "_attr_translation_key")
+                ):
+                    keys.add(str(node.value.value))
     return keys
 
 
@@ -73,6 +78,5 @@ def test_entity_translations_cover_platforms() -> None:
     strings = json.loads((COMPONENT / "strings.json").read_text(encoding="utf-8"))
     entities = strings["entity"]
     assert _translation_keys("sensor.py") == set(entities["sensor"])
-    assert _translation_keys("binary_sensor.py") == set(
-        entities["binary_sensor"]
-    )
+    assert _translation_keys("binary_sensor.py") == set(entities["binary_sensor"])
+    assert _translation_keys("device_tracker.py") == set(entities["device_tracker"])

@@ -44,11 +44,13 @@
         "title": "EXLANTIX ET settings",
         "data": {
           "scan_interval": "Poll interval (minutes)",
-          "battery_capacity_kwh": "Traction battery capacity (kWh)"
+          "battery_capacity_kwh": "Traction battery capacity (kWh)",
+          "fuel_tank_capacity_l": "Fuel tank capacity (L)"
         },
         "data_description": {
           "scan_interval": "How often to request the state from the Chery cloud.",
-          "battery_capacity_kwh": "Used to convert the state of charge into remaining energy. Set 0 to disable."
+          "battery_capacity_kwh": "Used to convert the state of charge into remaining energy. Set 0 to disable.",
+          "fuel_tank_capacity_l": "Used to convert the fuel level into litres and calculate fuel consumption. Set 0 to disable."
         }
       }
     }
@@ -67,6 +69,13 @@
       "outside_temp_c": { "name": "Outside temperature" },
       "speed_kmh": { "name": "Speed" },
       "fuel_percent": { "name": "Fuel level" },
+      "fuel_volume_l": { "name": "Fuel in tank" },
+      "distance_total_km": { "name": "Distance (statistics)" },
+      "fuel_used_total_l": { "name": "Fuel used (driving)" },
+      "energy_used_total_kwh": { "name": "Energy used (driving)" },
+      "energy_charged_total_kwh": { "name": "Energy charged" },
+      "fuel_l_per_100km": { "name": "Average fuel consumption" },
+      "energy_kwh_per_100km": { "name": "Average energy consumption" },
       "battery_12v": { "name": "12V battery voltage" },
       "tire_fl": { "name": "Front left tyre pressure" },
       "tire_fr": { "name": "Front right tyre pressure" },
@@ -88,6 +97,9 @@
       "trunk_open": { "name": "Trunk" },
       "hood_open": { "name": "Hood" },
       "online": { "name": "Online" }
+    },
+    "device_tracker": {
+      "location": { "name": "Location" }
     }
   }
 }

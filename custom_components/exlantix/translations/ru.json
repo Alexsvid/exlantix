@@ -44,11 +44,13 @@
         "title": "Настройки EXLANTIX ET",
         "data": {
           "scan_interval": "Интервал опроса (минуты)",
-          "battery_capacity_kwh": "Ёмкость тяговой батареи (кВт·ч)"
+          "battery_capacity_kwh": "Ёмкость тяговой батареи (кВт·ч)",
+          "fuel_tank_capacity_l": "Объём топливного бака (л)"
         },
         "data_description": {
           "scan_interval": "Как часто запрашивать состояние из облака Chery.",
-          "battery_capacity_kwh": "Нужна для пересчёта заряда в остаток энергии. Укажите 0, чтобы отключить."
+          "battery_capacity_kwh": "Нужна для пересчёта заряда в остаток энергии. Укажите 0, чтобы отключить.",
+          "fuel_tank_capacity_l": "Нужен для пересчёта уровня топлива в литры и расчёта расхода. Укажите 0, чтобы отключить."
         }
       }
     }
@@ -67,6 +69,13 @@
       "outside_temp_c": { "name": "Температура за бортом" },
       "speed_kmh": { "name": "Скорость" },
       "fuel_percent": { "name": "Уровень топлива" },
+      "fuel_volume_l": { "name": "Топливо в баке" },
+      "distance_total_km": { "name": "Пробег (статистика)" },
+      "fuel_used_total_l": { "name": "Израсходовано топлива (движение)" },
+      "energy_used_total_kwh": { "name": "Израсходовано энергии (движение)" },
+      "energy_charged_total_kwh": { "name": "Заряжено энергии" },
+      "fuel_l_per_100km": { "name": "Средний расход топлива" },
+      "energy_kwh_per_100km": { "name": "Средний расход электроэнергии" },
       "battery_12v": { "name": "Напряжение АКБ 12 В" },
       "tire_fl": { "name": "Давление: переднее левое" },
       "tire_fr": { "name": "Давление: переднее правое" },
@@ -88,6 +97,9 @@
       "trunk_open": { "name": "Багажник" },
       "hood_open": { "name": "Капот" },
       "online": { "name": "На связи" }
+    },
+    "device_tracker": {
+      "location": { "name": "Местоположение" }
     }
   }
 }

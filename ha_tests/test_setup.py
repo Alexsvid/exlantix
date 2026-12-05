@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.exlantix.const import (
     CONF_BATTERY_CAPACITY_KWH,
+    CONF_FUEL_TANK_CAPACITY_L,
     CONF_PHONE,
     CONF_SCAN_INTERVAL,
     CONF_VIN,
@@ -30,6 +31,9 @@ SAMPLE = {
     "inCarTemperature": "21",
     "outsideTemp": "-3",
     "vehicleSpeed": "0",
+    "oilSurplus": "60",
+    "lat": "55.7558",
+    "lon": "37.6173",
     "doorLock": "0",
     "frontLeftDoor": "0",
     "backLeftDoor": "1",
@@ -63,7 +67,11 @@ async def test_setup_entry_creates_entities(hass) -> None:
             "refresh_token": "refresh",
             "telematics_token": "tsp",
         },
-        options={CONF_SCAN_INTERVAL: 5, CONF_BATTERY_CAPACITY_KWH: 82.0},
+        options={
+            CONF_SCAN_INTERVAL: 5,
+            CONF_BATTERY_CAPACITY_KWH: 82.0,
+            CONF_FUEL_TANK_CAPACITY_L: 60.0,
+        },
     )
     entry.add_to_hass(hass)
 
@@ -76,6 +84,7 @@ async def test_setup_entry_creates_entities(hass) -> None:
 
     assert hass.states.async_entity_ids("sensor")
     assert hass.states.async_entity_ids("binary_sensor")
+    assert hass.states.async_entity_ids("device_tracker")
 
     battery_id = _entity_id(hass, f"{VIN}_battery_percent")
     assert battery_id is not None
@@ -96,5 +105,19 @@ async def test_setup_entry_creates_entities(hass) -> None:
     rear_left_id = _entity_id(hass, f"{VIN}_door_rl")
     assert rear_left_id is not None
     assert hass.states.get(rear_left_id).state == "on"
+
+    fuel_volume_id = _entity_id(hass, f"{VIN}_fuel_volume_l")
+    assert fuel_volume_id is not None
+    assert hass.states.get(fuel_volume_id).state == "36.0"
+
+    distance_id = _entity_id(hass, f"{VIN}_distance_total_km")
+    assert distance_id is not None
+    assert hass.states.get(distance_id).state == "0.0"
+
+    tracker_id = _entity_id(hass, f"{VIN}_location")
+    assert tracker_id is not None
+    tracker = hass.states.get(tracker_id)
+    assert tracker.attributes["latitude"] == 55.7558
+    assert tracker.attributes["longitude"] == 37.6173
 
     api.get_realtime.assert_awaited()
