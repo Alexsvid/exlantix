@@ -1,12 +1,12 @@
 {
   "domain": "exlantix",
   "name": "EXLANTIX ET (ESTEO)",
-  "codeowners": [],
+  "codeowners": ["@Alexsvid"],
   "config_flow": true,
-  "documentation": "https://github.com/alexsviridov/Exlantix",
+  "documentation": "https://github.com/Alexsvid/exlantix",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/alexsviridov/Exlantix/issues",
+  "issue_tracker": "https://github.com/Alexsvid/exlantix/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

@@ -166,7 +166,7 @@ MQTT: координатор сам опрашивает ESTEO и Chery TSP.
 **HACS (как custom repository):**
 
 1. HACS → Integrations → ⋮ → Custom repositories.
-2. Добавьте URL этого репозитория, категория **Integration**.
+2. Добавьте `https://github.com/Alexsvid/exlantix`, категория **Integration**.
 3. Установите «EXLANTIX ET (ESTEO)» и перезапустите Home Assistant.
 
 **Вручную:** скопируйте каталог `custom_components/exlantix` в

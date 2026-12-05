@@ -4,8 +4,8 @@ from __future__ import annotations
 
 DOMAIN = "exlantix"
 NAME = "EXLANTIX ET"
-VERSION = "0.1.0"
-ISSUE_URL = "https://github.com/alexsviridov/Exlantix/issues"
+VERSION = "0.1.1"
+ISSUE_URL = "https://github.com/Alexsvid/exlantix/issues"
 
 # ── Конфигурация ─────────────────────────────────────────────────────────────
 CONF_PHONE = "phone"
