@@ -4,7 +4,7 @@ from __future__ import annotations
 
 DOMAIN = "exlantix"
 NAME = "EXLANTIX ET"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 ISSUE_URL = "https://github.com/Alexsvid/exlantix/issues"
 
 # ── Конфигурация ─────────────────────────────────────────────────────────────
