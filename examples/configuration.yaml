@@ -1,31 +1,44 @@
 # Добавьте этот блок в configuration.yaml (или в package).
 # Замените exlantix_000001 на префикс сущностей вашего автомобиля.
+#
+# unique_id нужен, чтобы helper попал в реестр сущностей: тогда HA
+# применяет точность отображения (2 знака для кВт·ч и литров) и позволяет
+# менять её в интерфейсе. Без unique_id utility_meter показывает «сырое»
+# значение с хвостом вида 43.5999999999999.
 
 utility_meter:
   exlantix_distance_daily:
     source: sensor.exlantix_000001_distance_statistics
     cycle: daily
+    unique_id: exlantix_distance_daily
   exlantix_distance_weekly:
     source: sensor.exlantix_000001_distance_statistics
     cycle: weekly
+    unique_id: exlantix_distance_weekly
   exlantix_fuel_daily:
     source: sensor.exlantix_000001_fuel_used_driving
     cycle: daily
+    unique_id: exlantix_fuel_daily
   exlantix_fuel_weekly:
     source: sensor.exlantix_000001_fuel_used_driving
     cycle: weekly
+    unique_id: exlantix_fuel_weekly
   exlantix_energy_daily:
     source: sensor.exlantix_000001_energy_used_driving
     cycle: daily
+    unique_id: exlantix_energy_daily
   exlantix_energy_weekly:
     source: sensor.exlantix_000001_energy_used_driving
     cycle: weekly
+    unique_id: exlantix_energy_weekly
   exlantix_charged_daily:
     source: sensor.exlantix_000001_energy_charged
     cycle: daily
+    unique_id: exlantix_charged_daily
   exlantix_charged_weekly:
     source: sensor.exlantix_000001_energy_charged
     cycle: weekly
+    unique_id: exlantix_charged_weekly
 
 # Имена шаблонов намеренно английские: от имени зависит entity_id,
 # а кириллица в entity_id превращается в непредсказуемый slug.

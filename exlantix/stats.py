@@ -22,6 +22,12 @@ from .telemetry import Telemetry
 #: Минимальный пробег, после которого расход имеет смысл показывать.
 MIN_DISTANCE_FOR_CONSUMPTION_KM = 10.0
 
+#: Точность накопительных счётчиков. Без округления сложение float даёт
+#: «хвосты» вроде 43.599999999999994, которые затем попадают в utility_meter
+#: и статистику HA.
+DISTANCE_PRECISION = 2
+COUNTER_PRECISION = 3
+
 STORE_VERSION = 1
 
 
@@ -91,7 +97,7 @@ class ConsumptionTracker:
             if self.last_odometer_km is not None:
                 delta = odometer - self.last_odometer_km
                 if delta > 0.0:
-                    self.distance_km += delta
+                    self.distance_km = round(self.distance_km + delta, DISTANCE_PRECISION)
                     distance_delta = delta
                     changed = True
                 # Отрицательная дельта — сброс/замена приборной панели.
@@ -111,7 +117,7 @@ class ConsumptionTracker:
                     (self.last_fuel_percent - fuel_percent) * self.fuel_tank_capacity_l / 100.0
                 )
                 if consumed > 0.0:
-                    self.fuel_used_l += consumed
+                    self.fuel_used_l = round(self.fuel_used_l + consumed, COUNTER_PRECISION)
                     changed = True
             if self.last_fuel_percent != fuel_percent:
                 self.last_fuel_percent = fuel_percent
@@ -122,10 +128,18 @@ class ConsumptionTracker:
             if self.last_battery_percent is not None and self.battery_capacity_kwh > 0.0:
                 difference = self.last_battery_percent - battery_percent
                 if difference > 0.0 and distance_delta > 0.0:
-                    self.energy_used_kwh += difference * self.battery_capacity_kwh / 100.0
+                    self.energy_used_kwh = round(
+                        self.energy_used_kwh
+                        + difference * self.battery_capacity_kwh / 100.0,
+                        COUNTER_PRECISION,
+                    )
                     changed = True
                 elif difference < 0.0 and (telemetry.charging or telemetry.plugged):
-                    self.energy_charged_kwh += -difference * self.battery_capacity_kwh / 100.0
+                    self.energy_charged_kwh = round(
+                        self.energy_charged_kwh
+                        - difference * self.battery_capacity_kwh / 100.0,
+                        COUNTER_PRECISION,
+                    )
                     changed = True
             if self.last_battery_percent != battery_percent:
                 self.last_battery_percent = battery_percent
@@ -179,15 +193,15 @@ class ConsumptionTracker:
         if version is not None and version > STORE_VERSION:
             return
 
-        for name in (
-            "distance_km",
-            "fuel_used_l",
-            "energy_used_kwh",
-            "energy_charged_kwh",
+        for name, precision in (
+            ("distance_km", DISTANCE_PRECISION),
+            ("fuel_used_l", COUNTER_PRECISION),
+            ("energy_used_kwh", COUNTER_PRECISION),
+            ("energy_charged_kwh", COUNTER_PRECISION),
         ):
             value = _number(data.get(name))
             if value is not None and value >= 0.0:
-                setattr(self, name, value)
+                setattr(self, name, round(value, precision))
 
         odometer = _odometer(data.get("last_odometer_km"))
         if odometer is not None:
