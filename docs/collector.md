@@ -55,12 +55,37 @@ SOC и уровень топлива приходят с шагом около 1
 
 ## Установка на Windows
 
-Требуется Python 3.11 или новее.
+Нужен Python 3.11 или новее. Сначала посмотрите, какие интерпретаторы уже
+есть на HTPC:
 
 ```powershell
-py -3.11 -m venv C:\ExlantixCollector\venv
-C:\ExlantixCollector\venv\Scripts\python.exe -m pip install -e C:\path\to\exlantix
+py -0p
+python --version
 ```
+
+Если `py -3.11` пишет `No suitable Python runtime found`, это значит только,
+что именно версии 3.11 не зарегистрирована. Используйте любую найденную
+версию 3.11+, например `py -3.13`. Если Python нет вообще, установите его
+с [python.org](https://www.python.org/downloads/windows/) и включите
+опцию **Add python.exe to PATH**.
+
+Пример с уже установленным Python 3.13:
+
+```powershell
+py -3.13 -m venv C:\ExlantixCollector\venv
+```
+
+Затем скопируйте репозиторий на HTPC и установите пакет в venv. Пока
+коллектор не влит в `main`, используйте ветку `feature/htpc-collector`:
+
+```powershell
+git clone -b feature/htpc-collector https://github.com/Alexsvid/exlantix.git C:\ExlantixCollector\exlantix
+C:\ExlantixCollector\venv\Scripts\python.exe -m pip install -e C:\ExlantixCollector\exlantix
+```
+
+Вместо `git clone` можно скачать ZIP ветки и распаковать его, но тогда
+путь в `pip install -e` должен указывать на распакованный каталог с
+`pyproject.toml`.
 
 Затем скопируйте
 [`examples/collector.config.example.json`](../examples/collector.config.example.json)
