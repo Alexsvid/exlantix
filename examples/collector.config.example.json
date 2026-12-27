@@ -1,0 +1,14 @@
+{
+  "ha_url": "http://homeassistant.local:8123",
+  "token_env": "EXLANTIX_HA_TOKEN",
+  "db_path": "C:/ExlantixCollector/collector.sqlite3",
+  "entity_prefix": "exlantix_000001",
+  "battery_capacity_kwh": 40.0,
+  "fuel_tank_capacity_l": 67.0,
+  "step_seconds": 300,
+  "merge_gap_seconds": 300,
+  "max_interval_seconds": 900,
+  "lookback_seconds": 3600,
+  "initial_backfill_hours": 24.0,
+  "timeout_seconds": 30.0
+}

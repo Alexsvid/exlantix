@@ -240,6 +240,13 @@ template-сенсоры из [`examples/configuration.yaml`](examples/configurat
 а готовую панель возьмите в [`examples/dashboard.yaml`](examples/dashboard.yaml).
 Инструкция и оговорки о точности — в [`examples/README.md`](examples/README.md).
 
+### Внешний коллектор
+
+Для долгосрочного анализа расхода на отдельной машине (например, Windows
+HTPC) есть модуль `collector/`: он забирает историю HA в локальную SQLite
+базу, выделяет поездки и строит отчёты по дням и температуре. Инструкция —
+в [`docs/collector.md`](docs/collector.md).
+
 ### Структура компонента
 
 ```text
