@@ -84,6 +84,52 @@ class Telemetry:
     fuel_percent: float | None = None
     battery_12v: float | None = None
 
+    # Двигатель и климат
+    engine_on: bool | None = None
+    climate_on: bool | None = None
+    climate_mode: float | None = None
+    climate_fan_speed: float | None = None
+    climate_set_temp_left_c: float | None = None
+    climate_set_temp_right_c: float | None = None
+    climate_auto: bool | None = None
+    rear_climate_auto: bool | None = None
+    climate_airflow_mode: float | None = None
+    climate_dual_zone: bool | None = None
+    air_quality: float | None = None
+    air_purification: bool | None = None
+
+    # Обогрев и вентиляция
+    seat_heat_driver: float | None = None
+    seat_heat_passenger: float | None = None
+    seat_heat_rear_left: float | None = None
+    seat_heat_rear_middle: float | None = None
+    seat_heat_rear_right: float | None = None
+    seat_vent_driver: float | None = None
+    seat_vent_passenger: float | None = None
+    seat_vent_rear_left: float | None = None
+    seat_vent_rear_middle: float | None = None
+    seat_vent_rear_right: float | None = None
+    steering_wheel_heating: bool | None = None
+    steering_wheel_heat_level: float | None = None
+    windshield_heating: bool | None = None
+    front_defrost: bool | None = None
+    rear_defrost: bool | None = None
+    side_mirror_heating_level: float | None = None
+    battery_heating_status: float | None = None
+    battery_preheating_status: float | None = None
+    rapid_heating_status: float | None = None
+    rapid_cooling_status: float | None = None
+
+    # Бортовой компьютер
+    average_speed_kmh: float | None = None
+    average_fuel: float | None = None
+    average_fuel_unit: str | None = None
+    average_fuel_l_per_100km: float | None = None
+    instant_fuel_consumption: float | None = None
+    instant_fuel_consumption_unit: str | None = None
+    instant_fuel_l_per_100km: float | None = None
+    average_energy_wh_km: float | None = None
+
     locked: bool | None = None
     trunk_open: bool | None = None
     hood_open: bool | None = None
@@ -96,6 +142,7 @@ class Telemetry:
     doors: dict[str, bool | None] = field(default_factory=dict)
     windows: dict[str, bool | None] = field(default_factory=dict)
     tires: dict[str, float | None] = field(default_factory=dict)
+    tire_temps_c: dict[str, float | None] = field(default_factory=dict)
     tire_unit: str | None = None
 
     updated_at: str = ""
@@ -118,6 +165,43 @@ def _window_open(value: Any) -> bool | None:
     if number is None:
         return flag(value)
     return number != 0
+
+
+def _fuel_l_per_100km(
+    value: Any, unit: Any, km_per_l: Any = None
+) -> float | None:
+    """Привести расход топлива TSP к л/100 км.
+
+    TSP отдаёт значение в единицах из ``*Unit``, а рядом дублирует его в
+    км/л. Если единица не распознана, считаем, что это л/100 км (типично
+    для РФ), но при наличии км/л пересчитываем из него.
+    """
+    number = as_float(value)
+    unit_text = (_text(unit) or "").lower().replace(" ", "")
+    if "km/l" in unit_text and number is not None and number > 0:
+        return round(100.0 / number, 1)
+    if "mpg" in unit_text and number is not None and number > 0:
+        return round(235.215 / number, 1)
+    if number is not None and ("100" in unit_text or "l/100" in unit_text):
+        return number
+    kml = as_float(km_per_l)
+    if kml is not None and kml > 0:
+        return round(100.0 / kml, 1)
+    return number
+
+
+def _average_energy_wh_km(state: dict[str, Any]) -> float | None:
+    """Средний расход электроэнергии в Вт·ч/км."""
+    direct = as_float(find_value(state, "avgHkPowerWhkm"))
+    if direct is not None:
+        return direct
+    wh_50km = as_float(find_value(state, "avgHkPowerWh50km"))
+    if wh_50km is not None:
+        return round(wh_50km / 50.0, 1)
+    kwh_50km = as_float(find_value(state, "avgHkPowerKwh50km"))
+    if kwh_50km is not None:
+        return round(kwh_50km * 1000.0 / 50.0, 1)
+    return None
 
 
 def _battery_percent(
@@ -209,6 +293,11 @@ def from_raw(
     if total_range is None and ev_range is not None and fuel_range is not None:
         total_range = ev_range + fuel_range
 
+    average_fuel = as_float(find_value(state, "averageFuel"))
+    average_fuel_unit = _text(find_value(state, "averageFuelUnit"))
+    instant_fuel = as_float(find_value(state, "insFuelConsum"))
+    instant_fuel_unit = _text(find_value(state, "insFuelConsumUnit"))
+
     telemetry = Telemetry(
         vin=vin,
         source=source,
@@ -238,6 +327,58 @@ def from_raw(
         speed_kmh=as_float(find_value(state, "vehicleSpeed", "speed", "gpsSpeed")),
         fuel_percent=as_float(find_value(state, "oilSurplus", "fuelPercent")),
         battery_12v=as_float(find_value(state, "batteryVoltage", "lowVoltage")),
+        engine_on=flag(find_value(state, "engineState")),
+        climate_on=flag(find_value(state, "frontHVACState")),
+        climate_mode=as_float(find_value(state, "frontHvacMode")),
+        climate_fan_speed=as_float(find_value(state, "frontHVACSpeed")),
+        climate_set_temp_left_c=as_float(find_value(state, "frontSetTempLeft")),
+        climate_set_temp_right_c=as_float(find_value(state, "frontSetTempRight")),
+        climate_auto=flag(find_value(state, "frontAutoState")),
+        rear_climate_auto=flag(find_value(state, "backAutoState")),
+        climate_airflow_mode=as_float(find_value(state, "ventsMode")),
+        climate_dual_zone=flag(find_value(state, "hvacDualMode")),
+        air_quality=as_float(find_value(state, "airQuality")),
+        air_purification=flag(find_value(state, "airPurification")),
+        seat_heat_driver=as_float(find_value(state, "dSeatHeatingState")),
+        seat_heat_passenger=as_float(find_value(state, "pSeatHeatingState")),
+        seat_heat_rear_left=as_float(find_value(state, "lSeatHeatingState2")),
+        seat_heat_rear_middle=as_float(find_value(state, "mSeatHeatingState2")),
+        seat_heat_rear_right=as_float(find_value(state, "rSeatHeatingState2")),
+        seat_vent_driver=as_float(find_value(state, "dSeatVentilateState")),
+        seat_vent_passenger=as_float(find_value(state, "pSeatVentilateState")),
+        seat_vent_rear_left=as_float(find_value(state, "lSeatVentilateState2")),
+        seat_vent_rear_middle=as_float(find_value(state, "mSeatVentilateState2")),
+        seat_vent_rear_right=as_float(find_value(state, "rSeatVentilateState2")),
+        steering_wheel_heating=flag(find_value(state, "steerWheelHeating")),
+        steering_wheel_heat_level=as_float(find_value(state, "steerWheelHeatLevel")),
+        windshield_heating=flag(find_value(state, "frontWindshieldHeat")),
+        front_defrost=flag(find_value(state, "fWinHeatingState")),
+        rear_defrost=flag(find_value(state, "rWinHeatingState")),
+        # В Chery IOV боковые зеркала используют ClimateLevelEnum (0–3),
+        # несмотря на имя поля sideMirrorHeatSwitch в realtime-ответе.
+        side_mirror_heating_level=as_float(
+            find_value(state, "sideMirrorHeating", "sideMirrorHeatSwitch")
+        ),
+        battery_heating_status=as_float(find_value(state, "batteryHeatingSts")),
+        battery_preheating_status=as_float(
+            find_value(state, "batteryPreheatingStatus")
+        ),
+        rapid_heating_status=as_float(find_value(state, "rapidHeatSts")),
+        rapid_cooling_status=as_float(find_value(state, "rapidColdSts")),
+        average_speed_kmh=as_float(find_value(state, "averageSpeed")),
+        average_fuel=average_fuel,
+        average_fuel_unit=average_fuel_unit,
+        average_fuel_l_per_100km=_fuel_l_per_100km(
+            average_fuel,
+            average_fuel_unit,
+            find_value(state, "averageFuelKml"),
+        ),
+        instant_fuel_consumption=instant_fuel,
+        instant_fuel_consumption_unit=instant_fuel_unit,
+        instant_fuel_l_per_100km=_fuel_l_per_100km(
+            instant_fuel, instant_fuel_unit
+        ),
+        average_energy_wh_km=_average_energy_wh_km(state),
         trunk_open=flag(find_value(state, "trunkDoor", "frontTrunk")),
         hood_open=flag(find_value(state, "hood")),
         online=flag(find_value(state, "onlineStatus", "isOnline")),
@@ -270,6 +411,12 @@ def from_raw(
         "front_right": as_float(find_value(state, "rFrontTyre")),
         "rear_left": as_float(find_value(state, "lRearTyre")),
         "rear_right": as_float(find_value(state, "rRearTyre")),
+    }
+    telemetry.tire_temps_c = {
+        "front_left": as_float(find_value(state, "lFrontTyreTemp")),
+        "front_right": as_float(find_value(state, "rFrontTyreTemp")),
+        "rear_left": as_float(find_value(state, "lRearTyreTemp")),
+        "rear_right": as_float(find_value(state, "rRearTyreTemp")),
     }
     return telemetry
 

@@ -37,6 +37,11 @@ def _window(side: str) -> Callable[[Telemetry], bool | None]:
     return lambda telemetry: telemetry.windows.get(side)
 
 
+def _side_mirror_heating(telemetry: Telemetry) -> bool | None:
+    level = telemetry.side_mirror_heating_level
+    return None if level is None else level > 0
+
+
 BINARY_SENSORS: tuple[ExlantixBinarySensorDescription, ...] = (
     ExlantixBinarySensorDescription(
         key="charging",
@@ -122,6 +127,75 @@ BINARY_SENSORS: tuple[ExlantixBinarySensorDescription, ...] = (
         translation_key="online",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
         value_fn=lambda t: t.online,
+    ),
+    ExlantixBinarySensorDescription(
+        key="engine_on",
+        translation_key="engine_on",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        value_fn=lambda t: t.engine_on,
+    ),
+    ExlantixBinarySensorDescription(
+        key="climate_on",
+        translation_key="climate_on",
+        icon="mdi:air-conditioner",
+        value_fn=lambda t: t.climate_on,
+    ),
+    ExlantixBinarySensorDescription(
+        key="climate_auto",
+        translation_key="climate_auto",
+        icon="mdi:autorenew",
+        value_fn=lambda t: t.climate_auto,
+    ),
+    ExlantixBinarySensorDescription(
+        key="rear_climate_auto",
+        translation_key="rear_climate_auto",
+        icon="mdi:autorenew",
+        value_fn=lambda t: t.rear_climate_auto,
+    ),
+    ExlantixBinarySensorDescription(
+        key="climate_dual_zone",
+        translation_key="climate_dual_zone",
+        icon="mdi:thermometer",
+        value_fn=lambda t: t.climate_dual_zone,
+    ),
+    ExlantixBinarySensorDescription(
+        key="air_purification",
+        translation_key="air_purification",
+        icon="mdi:air-purifier",
+        value_fn=lambda t: t.air_purification,
+    ),
+    ExlantixBinarySensorDescription(
+        key="steering_wheel_heating",
+        translation_key="steering_wheel_heating",
+        device_class=BinarySensorDeviceClass.HEAT,
+        icon="mdi:steering",
+        value_fn=lambda t: t.steering_wheel_heating,
+    ),
+    ExlantixBinarySensorDescription(
+        key="windshield_heating",
+        translation_key="windshield_heating",
+        device_class=BinarySensorDeviceClass.HEAT,
+        icon="mdi:car-windshield",
+        value_fn=lambda t: t.windshield_heating,
+    ),
+    ExlantixBinarySensorDescription(
+        key="front_defrost",
+        translation_key="front_defrost",
+        icon="mdi:car-defrost-front",
+        value_fn=lambda t: t.front_defrost,
+    ),
+    ExlantixBinarySensorDescription(
+        key="rear_defrost",
+        translation_key="rear_defrost",
+        icon="mdi:car-defrost-rear",
+        value_fn=lambda t: t.rear_defrost,
+    ),
+    ExlantixBinarySensorDescription(
+        key="side_mirror_heating",
+        translation_key="side_mirror_heating",
+        device_class=BinarySensorDeviceClass.HEAT,
+        icon="mdi:car-side",
+        value_fn=_side_mirror_heating,
     ),
 )
 

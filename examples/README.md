@@ -74,6 +74,15 @@ ID собираются из имени устройства (название �
 | `charging` (binary) | `idet_zariadka` |
 | `charge_cable_connected` (binary) | `kabel_zariadki_podkliuchen` |
 | `doors_locked` (binary) | `dveri_zakryty` |
+| `engine_running` (binary) | `dvigatel_rabotaet` |
+| `climate_control` (binary) | `klimat_kontrol` |
+| `climate_set_temperature_left` | `zadannaia_temperatura_sleva` |
+| `climate_fan_speed` | `skorost_ventiliatora` |
+| `fuel_consumption_trip_computer` | `raskhod_topliva_bk` |
+| `instant_fuel_consumption` | `mgnovennyi_raskhod_topliva` |
+| `energy_consumption_trip_computer` | `raskhod_elektroenergii_bk` |
+| `average_speed` | `sredniaia_skorost` |
+| `front_left_tyre_temperature` | `temperatura_perednee_levoe_koleso` |
 | `location` (device_tracker) | `mestopolozhenie` |
 
 Проще всего один раз переименовать нужные сущности в интерфейсе HA
@@ -93,7 +102,31 @@ Entity ID), чтобы они совпали с примером. После п�
 Посмотреть актуальные ID также можно в «Настройки → Устройства и
 службы → Сущности» (фильтр `exlantix`).
 
-## 4. Что показывают счётчики
+## 4. Климат, двигатель и бортовой компьютер
+
+Интеграция также отдаёт поля TSP для анализа расхода:
+
+* бинарные: `engine_on`, `climate_on`, `climate_auto`,
+  `rear_climate_auto`, `climate_dual_zone`, `air_purification`,
+  `steering_wheel_heating`, `windshield_heating`, `front_defrost`,
+  `rear_defrost`, `side_mirror_heating`;
+* уровни обогрева/вентиляции (0–3): `seat_heat_*`, `seat_vent_*`,
+  `steering_wheel_heat_level`, `side_mirror_heating_level`;
+* климат: `climate_mode`, `climate_fan_speed`,
+  `climate_set_temp_left_c`, `climate_set_temp_right_c`,
+  `climate_airflow_mode`, `air_quality`;
+* батарея: `battery_heating_status`, `battery_preheating_status`,
+  `rapid_heating_status`, `rapid_cooling_status`;
+* бортовой компьютер: `average_speed_kmh`,
+  `average_fuel_l_per_100km`, `instant_fuel_consumption_l_per_100km`,
+  `average_energy_wh_km`.
+
+Сырые режимы и статусы прогрева батареи оставлены числами без единиц: их
+точные диапазоны в TSP не документированы. Для накопления статистики по
+ним в HA достаточно включить эти сущности в `recorder`/долгосрочную
+статистику и сопоставлять с температурой за бортом.
+
+## 5. Что показывают счётчики
 
 * `distance_total_km` — сумма приростов одометра с момента первого опроса.
 * `fuel_used_total_l` — оценка израсходованного топлива по падению уровня
@@ -109,7 +142,7 @@ Entity ID), чтобы они совпали с примером. После п�
 сохраняется между перезапусками HA. После изменения ёмкости батареи или
 объёма бака старые накопленные значения не пересчитываются.
 
-## Точность
+## 6. Точность
 
 Уровень топлива и SOC приходят с шагом около 1 %, а опрос по умолчанию
 идёт раз в 5 минут. На коротких поездках расход будет шумным; на
