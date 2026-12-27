@@ -151,7 +151,7 @@ https://tspconsole.chery.ru/asr/manager/realtime` (BFF такого пути н�
 | `dSeatVentilateState`, `pSeatVentilateState`, `l/m/rSeatVentilateState2` | вентиляция сидений, уровень 0–3 |
 | `steerWheelHeating`, `steerWheelHeatLevel` | обогрев руля (0/1) и его уровень |
 | `frontWindshieldHeat` | обогрев лобового стекла (0/1) |
-| `fWinHeatingState`, `rWinHeatingState` | обдув/обогрев переднего и заднего стекла (0/1) |
+| `fWinHeatingState`, `rWinHeatingState` | обдув переднего и заднего стёкол (0/1) |
 | `sideMirrorHeatSwitch` | обогрев боковых зеркал, уровень 0–3 |
 | `batteryHeatingSts`, `batteryPreheatingStatus`, `rapidHeatSts`, `rapidColdSts` | статусы прогрева/охлаждения батареи (сырые значения) |
 | `averageSpeed` | средняя скорость, км/ч |

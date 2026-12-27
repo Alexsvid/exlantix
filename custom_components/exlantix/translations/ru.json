@@ -98,7 +98,7 @@
       "seat_vent_rear_middle": { "name": "Вентиляция заднего среднего сиденья" },
       "seat_vent_rear_right": { "name": "Вентиляция заднего правого сиденья" },
       "steering_wheel_heat_level": { "name": "Уровень обогрева руля" },
-      "side_mirror_heating_level": { "name": "Уровень обогрева зеркал" },
+      "side_mirror_heating_level": { "name": "Уровень обогрева боковых зеркал" },
       "battery_heating_status": { "name": "Статус обогрева батареи" },
       "battery_preheating_status": { "name": "Статус предпрогрева батареи" },
       "rapid_heating_status": { "name": "Статус быстрого прогрева" },
@@ -136,7 +136,7 @@
       "steering_wheel_heating": { "name": "Обогрев руля" },
       "windshield_heating": { "name": "Обогрев лобового стекла" },
       "front_defrost": { "name": "Обдув лобового стекла" },
-      "rear_defrost": { "name": "Обогрев заднего стекла" },
+      "rear_defrost": { "name": "Обдув заднего стекла" },
       "side_mirror_heating": { "name": "Обогрев боковых зеркал" }
     },
     "device_tracker": {
