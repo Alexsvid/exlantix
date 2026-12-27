@@ -156,6 +156,40 @@ views:
           - device_tracker.exlantix_000001_location
 
       - type: entities
+        title: Двигатель и климат
+        entities:
+          - entity: binary_sensor.exlantix_000001_engine_running
+            name: Двигатель
+          - entity: binary_sensor.exlantix_000001_climate_control
+            name: Климат-контроль
+          - entity: binary_sensor.exlantix_000001_climate_auto_mode
+            name: Авторежим климата
+          - entity: sensor.exlantix_000001_climate_set_temperature_left
+            name: Заданная температура слева
+          - entity: sensor.exlantix_000001_climate_set_temperature_right
+            name: Заданная температура справа
+          - entity: sensor.exlantix_000001_climate_fan_speed
+            name: Скорость вентилятора
+          - entity: sensor.exlantix_000001_driver_seat_heating_level
+            name: Обогрев сиденья водителя
+          - entity: binary_sensor.exlantix_000001_steering_wheel_heating
+            name: Обогрев руля
+          - entity: binary_sensor.exlantix_000001_windshield_heating
+            name: Обогрев лобового стекла
+
+      - type: entities
+        title: Бортовой компьютер
+        entities:
+          - entity: sensor.exlantix_000001_average_speed
+            name: Средняя скорость
+          - entity: sensor.exlantix_000001_fuel_consumption_trip_computer
+            name: Расход топлива (БК)
+          - entity: sensor.exlantix_000001_instant_fuel_consumption
+            name: Мгновенный расход топлива
+          - entity: sensor.exlantix_000001_energy_consumption_trip_computer
+            name: Расход электроэнергии (БК)
+
+      - type: entities
         title: Температуры и шины
         entities:
           - entity: sensor.exlantix_000001_cabin_temperature
@@ -172,3 +206,11 @@ views:
             name: Заднее левое
           - entity: sensor.exlantix_000001_rear_right_tyre_pressure
             name: Заднее правое
+          - entity: sensor.exlantix_000001_front_left_tyre_temperature
+            name: Темп. переднее левое
+          - entity: sensor.exlantix_000001_front_right_tyre_temperature
+            name: Темп. переднее правое
+          - entity: sensor.exlantix_000001_rear_left_tyre_temperature
+            name: Темп. заднее левое
+          - entity: sensor.exlantix_000001_rear_right_tyre_temperature
+            name: Темп. заднее правое

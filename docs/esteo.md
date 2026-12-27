@@ -139,11 +139,37 @@ https://tspconsole.chery.ru/asr/manager/realtime` (BFF такого пути н�
 | `inCarTemperature` | температура в салоне |
 | `lat`, `lon` | координаты |
 | `lFrontTyre`, `rFrontTyre`, `lRearTyre`, `rRearTyre` | давление |
+| `lFrontTyreTemp`, `rFrontTyreTemp`, `lRearTyreTemp`, `rRearTyreTemp` | температура шин |
 | `tirePressureUnit` | единица давления |
+| `engineState` | `"1"` — ДВС запущен |
+| `frontHVACState` | `"1"` — климат-контроль включён |
+| `frontHvacMode`, `frontHVACSpeed`, `ventsMode` | режим, скорость вентилятора и режим обдува (сырые значения) |
+| `frontAutoState`, `backAutoState`, `hvacDualMode` | авторежим переда/зада и двухзонный климат (0/1) |
+| `frontSetTempLeft`, `frontSetTempRight` | заданная температура, °C |
+| `airQuality`, `airPurification` | качество воздуха (0 — свежий, 1–5 — уровни) и очистка (0/1) |
+| `dSeatHeatingState`, `pSeatHeatingState`, `l/m/rSeatHeatingState2` | обогрев сидений, уровень 0–3 |
+| `dSeatVentilateState`, `pSeatVentilateState`, `l/m/rSeatVentilateState2` | вентиляция сидений, уровень 0–3 |
+| `steerWheelHeating`, `steerWheelHeatLevel` | обогрев руля (0/1) и его уровень |
+| `frontWindshieldHeat` | обогрев лобового стекла (0/1) |
+| `fWinHeatingState`, `rWinHeatingState` | обдув переднего и заднего стёкол (0/1) |
+| `sideMirrorHeatSwitch` | обогрев боковых зеркал, уровень 0–3 |
+| `batteryHeatingSts`, `batteryPreheatingStatus`, `rapidHeatSts`, `rapidColdSts` | статусы прогрева/охлаждения батареи (сырые значения) |
+| `averageSpeed` | средняя скорость, км/ч |
+| `averageFuel`, `averageFuelUnit`, `averageFuelKml`, `averageFuelMpg` | средний расход топлива и его варианты |
+| `insFuelConsum`, `insFuelConsumUnit` | мгновенный расход топлива |
+| `avgHkPowerWhkm`, `avgHkPowerWh50km`, `avgHkPowerKwh50km` | средний расход электроэнергии |
 
 `dumpEnergy` — это SOC в процентах (в приложении выводится с «%»). Если
 задана `battery_capacity_kwh`, остаток энергии считается как
 `dumpEnergy / 100 * ёмкость`. `odometer` — км, `odometerMile` — мили.
+
+Семантика булевых полей и уровней взята из Chery IOV SDK:
+`DtoConvertersKt.isEnabled()` считает включённым только `"1"`, а
+`ExtensionsKt.toClimateLevelEnum()` переводит `0–3` в
+`OFF/LOW/COMMON/HIGH`. Поэтому обогрев/вентиляция сидений, обогрев зеркал и
+уровень обогрева руля отдаются числовыми уровнями, а не бинарными
+сенсорами. Для `sideMirrorHeatSwitch` это особенно важно: несмотря на имя
+поля, SDK трактует его как уровень 0–3.
 
 Важно: `mileageSurplus` — это **не** общий запас, а запас хода на топливе
 (в SDK поле называется `remainingFuelRange`). Общий запас —
