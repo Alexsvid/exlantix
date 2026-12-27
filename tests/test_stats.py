@@ -72,15 +72,33 @@ def test_refuel_is_not_negative_consumption() -> None:
     assert tracker.fuel_used_l == pytest.approx(6.0)
 
 
-def test_odometer_reset_restarts_distance() -> None:
+def test_backward_odometer_jump_is_ignored() -> None:
     tracker = ConsumptionTracker()
     tracker.update(_sample(odometer_km=1000.0))
 
+    # Сбой TSP: одометр на один опрос вернулся к старому/нулевому значению.
     tracker.update(_sample(odometer_km=10.0))
     assert tracker.distance_km == 0.0
+    assert tracker.last_odometer_km == 1000.0
 
     tracker.update(_sample(odometer_km=110.0))
+    assert tracker.distance_km == 0.0
+    assert tracker.last_odometer_km == 1000.0
+
+    tracker.update(_sample(odometer_km=1100.0))
     assert tracker.distance_km == pytest.approx(100.0)
+    assert tracker.last_odometer_km == 1100.0
+
+
+def test_zero_odometer_glitch_does_not_double_distance() -> None:
+    tracker = ConsumptionTracker()
+    tracker.update(_sample(odometer_km=0.0))
+    tracker.update(_sample(odometer_km=5059.0))
+    tracker.update(_sample(odometer_km=0.0))
+    tracker.update(_sample(odometer_km=5142.0))
+
+    assert tracker.distance_km == pytest.approx(5142.0)
+    assert tracker.last_odometer_km == pytest.approx(5142.0)
 
 
 def test_missing_values_keep_counters() -> None:
@@ -147,3 +165,18 @@ def test_restore_rounds_legacy_float_noise() -> None:
 
     assert repr(tracker.distance_km) == "100.0"
     assert repr(tracker.energy_charged_kwh) == "43.6"
+
+
+def test_restore_repairs_doubled_distance() -> None:
+    """Старый баг с откатом одометра не должен оставлять пробег больше одометра."""
+    tracker = ConsumptionTracker()
+    tracker.restore(
+        {
+            "version": 1,
+            "distance_km": 10201.0,
+            "last_odometer_km": 5142.0,
+        }
+    )
+
+    assert tracker.distance_km == pytest.approx(5142.0)
+    assert tracker.last_odometer_km == pytest.approx(5142.0)

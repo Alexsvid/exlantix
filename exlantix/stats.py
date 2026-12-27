@@ -94,17 +94,23 @@ class ConsumptionTracker:
 
         odometer = _odometer(telemetry.odometer_km)
         if odometer is not None:
-            if self.last_odometer_km is not None:
+            if self.last_odometer_km is None:
+                self.last_odometer_km = odometer
+                changed = True
+            elif odometer >= self.last_odometer_km:
                 delta = odometer - self.last_odometer_km
                 if delta > 0.0:
                     self.distance_km = round(self.distance_km + delta, DISTANCE_PRECISION)
                     distance_delta = delta
                     changed = True
-                # Отрицательная дельта — сброс/замена приборной панели.
-                # Просто принимаем новое значение за новую точку отсчёта.
-            if self.last_odometer_km != odometer:
-                self.last_odometer_km = odometer
-                changed = True
+                if self.last_odometer_km != odometer:
+                    self.last_odometer_km = odometer
+                    changed = True
+            # Отрицательная дельта — почти всегда сбой TSP (0 или устаревшее
+            # значение), а не замена приборной панели. Если принять такое
+            # значение за новую точку отсчёта, после возврата к реальному
+            # одометру тот же пробег посчитается второй раз. Поэтому откат
+            # игнорируем и ждём, пока одометр снова превысит last_odometer_km.
 
         fuel_percent = _percent(telemetry.fuel_percent)
         if fuel_percent is not None:
@@ -206,6 +212,15 @@ class ConsumptionTracker:
         odometer = _odometer(data.get("last_odometer_km"))
         if odometer is not None:
             self.last_odometer_km = odometer
+        # Суммарный пробег с момента первого опроса не может превышать
+        # показание одометра. Превышение означает, что старая версия учла
+        # откат одометра как замену панели и посчитала один пробег дважды.
+        if (
+            self.last_odometer_km is not None
+            and self.last_odometer_km > 0.0
+            and self.distance_km > self.last_odometer_km
+        ):
+            self.distance_km = round(self.last_odometer_km, DISTANCE_PRECISION)
 
         battery_percent = _percent(data.get("last_battery_percent"))
         if battery_percent is not None:
