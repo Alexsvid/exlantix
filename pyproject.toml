@@ -22,9 +22,10 @@ dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.4"]
 
 [project.scripts]
 exlantix = "exlantix.cli:main"
+exlantix-collector = "collector.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["exlantix*"]
+include = ["exlantix*", "collector*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

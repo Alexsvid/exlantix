@@ -25,5 +25,11 @@ captures/
 secrets.yaml
 .env
 
+# Рабочие файлы коллектора
+/collector.config.json
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
 # Разбор APK
 apk/
